@@ -1,0 +1,34 @@
+stages:
+  prepare:
+    cmd: python3 src/prepare.py
+    deps:
+      - src/prepare.py
+      - data/advertising.csv
+    params:
+      - prepare.test_size
+      - prepare.random_state
+    outs:
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+
+  train:
+    cmd: python3 src/train.py
+    deps:
+      - src/train.py
+      - data/prepared/train.csv
+    params:
+      - train.C
+    outs:
+      - model/model.pkl
+      - model/scaler.pkl
+
+  evaluate:
+    cmd: python3 src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - model/model.pkl
+      - model/scaler.pkl
+      - data/prepared/test.csv
+    metrics:
+      - metrics.json:
+          cache: false
