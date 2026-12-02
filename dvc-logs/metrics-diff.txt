@@ -1,0 +1,39 @@
+$ dvc repro
+(after changing prepare.test_size back from 0.5 to 0.3, a value DVC had
+already computed once before, in the very first run)
+
+Stage 'prepare' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+Stage 'train' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+Stage 'evaluate' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+NOTE: this is a stronger result than a simple "didn't change, skipping".
+DVC recognized this exact combination of inputs (test_size=0.3,
+random_state=42) from its content-addressed cache and restored the
+outputs directly, without re-executing any Python script at all. This
+confirms DVC's reproducibility is based on real content hashes of
+dependencies and parameters, not just "did anything change since the
+last run".
+
+$ cat metrics.json
+{
+  "accuracy": 0.97,
+  "roc_auc": 0.9859010852161538
+}
+(exactly matches the very first run; genuinely restored from cache, not recomputed)
+
+$ dvc metrics diff
+Path          Metric    HEAD     workspace    Change
+metrics.json  accuracy  0.974    0.97         -0.004
+metrics.json  roc_auc   0.99166  0.9859       -0.00576
+
+NOTE: HEAD is the git-committed baseline (test_size=0.5, the first
+state committed to git). workspace is the current, uncommitted state
+(test_size=0.3). This is the "Metrics, Params" feature the original
+lab's README lists in its command cheat-sheet but never demonstrates in
+its actual walkthrough; this shows it working for real, with a genuine,
+non-trivial quantified difference between two parameter configurations.

@@ -1,0 +1,21 @@
+$ dvc push
+Collecting
+Pushing
+4 files pushed
+
+$ rm -rf .dvc/cache
+$ dvc pull
+Collecting
+Fetching
+Building workspace index
+Comparing indexes
+Applying changes
+4 files fetched
+
+NOTE: the local DVC cache (.dvc/cache) was deleted entirely, then fully
+restored via `dvc pull` from the local remote (../dvc-storage), with
+zero errors. This confirms DVC's storage-backend mechanism works
+correctly end to end, even swapped from the original lab's GCS remote
+to a local directory. Swapping back to a real cloud remote (GCS, S3,
+etc.) would only require changing the `dvc remote add` URL; nothing in
+dvc.yaml or the pipeline scripts would need to change.

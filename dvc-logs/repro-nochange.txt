@@ -1,0 +1,10 @@
+$ dvc repro
+Stage 'prepare' didn't change, skipping
+Stage 'train' didn't change, skipping
+Stage 'evaluate' didn't change, skipping
+Data and pipelines are up to date.
+
+NOTE: this is the first half of the core evidence. Running dvc repro a
+second time, with no changes to any dependency, correctly reruns NOTHING.
+DVC's dependency-hash-based caching is working as intended; it isn't
+just blindly re-executing every stage on every invocation.

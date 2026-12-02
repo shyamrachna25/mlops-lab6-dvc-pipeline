@@ -1,0 +1,28 @@
+$ # changed prepare.test_size from 0.3 to 0.5 in params.yaml
+$ dvc repro
+Running stage 'prepare':
+> python3 src/prepare.py
+Prepared 500 training rows, 500 test rows (test_size=0.5, random_state=42).
+Updating lock file 'dvc.lock'
+
+Running stage 'train':
+> python3 src/train.py
+Trained LogisticRegression (C=1.0) on 500 rows.
+Updating lock file 'dvc.lock'
+
+Running stage 'evaluate':
+> python3 src/evaluate.py
+Evaluation metrics: {'accuracy': 0.974, 'roc_auc': 0.9916574417224174}
+Updating lock file 'dvc.lock'
+
+Use `dvc push` to send your updates to remote storage.
+
+NOTE: this is the second half of the core evidence. Changing
+prepare.test_size (declared as a tracked param on the "prepare" stage)
+correctly triggered a rerun of "prepare" AND everything downstream that
+depends on its output ("train" and "evaluate"), with no changes needed
+to dvc.yaml itself. This confirms DVC's dependency graph is being
+respected, not just a flat "rerun everything" or "rerun nothing".
+
+Before (test_size=0.3): accuracy=0.970, roc_auc=0.9859010852161538
+After  (test_size=0.5): accuracy=0.974, roc_auc=0.9916574417224174
